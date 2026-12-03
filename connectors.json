@@ -72,17 +72,6 @@
       "role": "Gestão de sites e serviços Wix"
     },
     {
-      "id": "binance",
-      "name": "Binance",
-      "area": "Dados de mercado",
-      "auth": "API read-only",
-      "env": [
-        "BINANCE_API_KEY",
-        "BINANCE_API_SECRET"
-      ],
-      "role": "Dados públicos/conta em modo somente leitura; sem execução de ordens"
-    },
-    {
       "id": "website-design",
       "name": "Website Design",
       "area": "Web Factory",
