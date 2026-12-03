@@ -1,38 +1,36 @@
 # BBR INDÚSTRIA
 
-BBR BUSINESS OS — central gateway for the company's connected systems.
+BBR BUSINESS OS — uma única plataforma para coordenar os departamentos, conectores e sistemas da empresa.
 
-## Core currently deployed
-- Node.js/Express gateway
-- Health: `/api/health`
-- Upstream registry: `/api/integrations`
-- Company metadata: `/api/company`
-- CRM connector status: `/api/crm/connectors`
-- AI provider status: `/api/ai/providers`
-- Generic AI chat proxy: `POST /api/ai/chat`
+## Core atualmente publicado
+- Painel web: `/`
+- Estado do serviço: `/api/health`
+- Catálogo dos 15 projetos originais: `/api/integrations` e `/api/repositories`
+- Conectores de negócio: `/api/connectors`
+- Equipas internas: `/api/teams`
+- Plano de colaboração: `POST /api/collaboration/plan`
+- Metadados da empresa: `/api/company`
 
-## Connect any compatible AI
-Set `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` as private environment variables in Render. The gateway supports providers implementing the OpenAI-compatible `/chat/completions` API. Providers with another API format require an adapter. Never expose keys in frontend code or commit them to GitHub.
+## Conectores
+O catálogo preparado inclui Gmail, Supabase, HubSpot, Resend, Sales, Canva, Wix, DX-AI, Appwrite, Replit, HeyGen, Render, MagicPath, GitHub, Website Design e Mobile App Builder.
 
-Example request:
-```json
-{
-  "messages": [
-    { "role": "user", "content": "Olá, BBR" }
-  ]
-}
-```
+**Preparar um conector não é o mesmo que o autenticar.** Os conectores que exigem API/OAuth só passam a "Autorizado" depois de as credenciais corretas serem configuradas no ambiente privado do Render e de o respetivo adaptador ser implementado e testado. Sales, Website Design e Mobile App Builder são fluxos/ferramentas, não APIs independentes confirmadas neste gateway.
 
-## CRM
-The CRM connector registry is prepared for Twenty CRM and Frappe CRM. Configure each service URL and API token in Render. This makes the connector ready for adapter implementation and connection tests; it does not mean customer records are already synchronized. The next step is to deploy the chosen CRM upstream and implement/test its authenticated API adapter and data mapping.
+Nunca coloques tokens no frontend, em commits ou nesta conversa. Usa apenas variáveis privadas do Render.
 
-## Full upstream projects — not yet deployed
-The repository registers 15 upstream projects: CrewAI, LangGraph, Microsoft Agent Framework, smolagents, Postiz, OpenPost, Queuezen, Cal.com, WordPress, Webstudio, NocoBase, Plane, Twenty CRM, Frappe CRM and n8n.
+## Colaboração
+O endpoint `POST /api/collaboration/plan` distribui uma tarefa por equipas responsáveis e indica os conectores associados. Nesta versão cria um plano de encaminhamento; ainda não executa ações nos serviços externos. A execução requer autenticação, adaptadores e testes de cada API.
 
-**Registration is not installation.** Each complete upstream project must be deployed separately with its own runtime, database, storage, environment variables, license review and end-to-end tests. They cannot all run inside this small free Node service. Preserve each upstream project as its own codebase/service and connect it to this gateway.
+## Projetos originais
+O catálogo inclui 15 projetos: CrewAI, LangGraph, Microsoft Agent Framework, smolagents, Postiz, OpenPost, Queuezen, Cal.com, WordPress, Webstudio, NocoBase, Plane, Twenty CRM, Frappe CRM e n8n.
 
-## Deployment
+**O catálogo não significa que os repositórios completos já estejam instalados.** Cada projeto completo precisa do seu runtime, dependências, base de dados/armazenamento, configuração, revisão de licença e testes. O serviço atual é um núcleo Node.js gratuito no Render; não deve ser apresentado como se executasse todos os 15 sistemas.
+
+## IA
+O gateway genérico `POST /api/ai/chat` aceita provedores compatíveis com OpenAI Chat Completions através de `AI_BASE_URL`, `AI_API_KEY` e `AI_MODEL`. Outros formatos precisam de adaptadores dedicados.
+
+## Deploy
 Node.js 20+, `npm install`, `npm start`. Health check: `/api/health`.
 
-## Security and licensing
-Keep API keys, tokens, passwords and webhook secrets only in Render environment variables. Review each upstream project's current license and commercial-use terms before deploying or redistributing it.
+## Segurança e licenças
+Mantém chaves, tokens, passwords e segredos de webhook apenas nas variáveis privadas do Render. Confirma as licenças e os termos comerciais dos projetos upstream antes de os alojar ou redistribuir.
