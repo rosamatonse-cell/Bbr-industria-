@@ -1,0 +1,175 @@
+{
+  "connectors": [
+    {
+      "id": "gmail",
+      "name": "Gmail",
+      "area": "Comunicação",
+      "auth": "Google OAuth 2.0",
+      "env": [
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN"
+      ],
+      "role": "Ler e preparar mensagens; envio apenas após autorização"
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "area": "Dados",
+      "auth": "API",
+      "env": [
+        "SUPABASE_URL",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ],
+      "role": "Base de dados e funções"
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "area": "CRM e vendas",
+      "auth": "Private App token",
+      "env": [
+        "HUBSPOT_ACCESS_TOKEN"
+      ],
+      "role": "Contactos, empresas, negócios e pipeline"
+    },
+    {
+      "id": "resend",
+      "name": "Resend",
+      "area": "Comunicação",
+      "auth": "API",
+      "env": [
+        "RESEND_API_KEY"
+      ],
+      "role": "Envio transacional de email"
+    },
+    {
+      "id": "sales",
+      "name": "Sales",
+      "area": "Comercial",
+      "auth": "Via HubSpot/CRM",
+      "env": [],
+      "role": "Planeamento comercial e análise; sem API independente confirmada"
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "area": "Design",
+      "auth": "OAuth/API",
+      "env": [
+        "CANVA_ACCESS_TOKEN"
+      ],
+      "role": "Designs e materiais visuais"
+    },
+    {
+      "id": "wix",
+      "name": "Wix",
+      "area": "Websites",
+      "auth": "OAuth/API",
+      "env": [
+        "WIX_API_KEY"
+      ],
+      "role": "Gestão de sites e serviços Wix"
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "area": "Dados de mercado",
+      "auth": "API read-only",
+      "env": [
+        "BINANCE_API_KEY",
+        "BINANCE_API_SECRET"
+      ],
+      "role": "Dados públicos/conta em modo somente leitura; sem execução de ordens"
+    },
+    {
+      "id": "website-design",
+      "name": "Website Design",
+      "area": "Web Factory",
+      "auth": "Ferramenta ChatGPT",
+      "env": [],
+      "role": "Apoio à conceção de websites; requer fluxo próprio fora do BBR API"
+    },
+    {
+      "id": "mobile-app-builder",
+      "name": "Mobile App Builder",
+      "area": "App Factory",
+      "auth": "Ferramenta ChatGPT",
+      "env": [],
+      "role": "Apoio à criação de aplicações; requer fluxo próprio fora do BBR API"
+    },
+    {
+      "id": "dx-ai",
+      "name": "DX-AI",
+      "area": "Agentes e CRM",
+      "auth": "API/credenciais DX-AI",
+      "env": [
+        "DXAI_BASE_URL",
+        "DXAI_API_KEY"
+      ],
+      "role": "Agentes, leads, pipeline e CRM"
+    },
+    {
+      "id": "appwrite",
+      "name": "Appwrite",
+      "area": "Backend",
+      "auth": "Endpoint + API key",
+      "env": [
+        "APPWRITE_ENDPOINT",
+        "APPWRITE_PROJECT_ID",
+        "APPWRITE_API_KEY"
+      ],
+      "role": "Autenticação, bases de dados e armazenamento"
+    },
+    {
+      "id": "replit",
+      "name": "Replit",
+      "area": "Desenvolvimento",
+      "auth": "API",
+      "env": [
+        "REPLIT_API_KEY"
+      ],
+      "role": "Apoio a projetos e desenvolvimento"
+    },
+    {
+      "id": "heygen",
+      "name": "HeyGen",
+      "area": "Vídeo e voz",
+      "auth": "API",
+      "env": [
+        "HEYGEN_API_KEY"
+      ],
+      "role": "Geração de vídeo e voz"
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "area": "Infraestrutura",
+      "auth": "API",
+      "env": [
+        "RENDER_API_KEY"
+      ],
+      "role": "Deploy, serviços, logs e infraestrutura BBR"
+    },
+    {
+      "id": "magicpath",
+      "name": "MagicPath",
+      "area": "Design de produto",
+      "auth": "API/conta",
+      "env": [
+        "MAGICPATH_API_KEY"
+      ],
+      "role": "Prototipagem de interfaces e componentes"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "area": "Código",
+      "auth": "Personal access token",
+      "env": [
+        "GITHUB_TOKEN"
+      ],
+      "role": "Repositórios, commits e automação de código"
+    }
+  ]
+}
