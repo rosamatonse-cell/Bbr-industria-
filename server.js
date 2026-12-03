@@ -20,7 +20,7 @@ const teams = [
   { id:"web", name:"Web e aplicações", mission:"Construir, atualizar e publicar websites e aplicações.", connectors:["Wix","Website Design","Mobile App Builder","Replit","GitHub","Render"] },
   { id:"engineering", name:"Engenharia e infraestrutura", mission:"Manter código, bases de dados, serviços e deployments.", connectors:["GitHub","Render","Supabase","Appwrite","Replit"] },
   { id:"automation", name:"Automação e operações", mission:"Desenhar fluxos e ligar processos internos.", connectors:["Supabase","Appwrite","DX-AI","Resend"] },
-  { id:"data", name:"Dados e análise", mission:"Consultar dados de negócio e indicadores de mercado em modo de leitura.", connectors:["Supabase","HubSpot","Binance"] }
+  { id:"data", name:"Dados e análise", mission:"Consultar dados de negócio e indicadores de mercado em modo de leitura.", connectors:["Supabase","HubSpot"] }
 ];
 
 const areas = {
@@ -36,7 +36,7 @@ const areas = {
 function connectorView(c) {
   const configured = (c.env || []).length > 0 && c.env.every((key) => Boolean(process.env[key]));
   return { id:c.id, name:c.name, area:c.area, auth:c.auth, role:c.role,
-    status: configured ? "configured" : "awaiting_authorization",
+    status: configured ? "configured" : ((c.env || []).length === 0 ? "workflow_only" : "awaiting_authorization"),
     requiredEnv:c.env || [], configuredCount:(c.env || []).filter((key)=>Boolean(process.env[key])).length,
     requiredCount:(c.env || []).length };
 }
@@ -50,6 +50,7 @@ app.get("/api/connectors", (_req, res) => {
   res.json({ total:connectors.length, ready:connectors.filter(c=>c.status==="configured").length, connectors });
 });
 app.get("/api/teams", (_req, res) => res.json({ total:teams.length, teams }));
+app.get("/api/repositories", (_req, res) => res.json({ total:integrations.length, repositories:integrations.map(item=>({id:item.id,name:item.name,category:item.category,sourceStatus:"source_mapped_not_installed",note:item.note})) }));
 app.get("/api/company", (_req, res) => res.json({
   company:"BBR INDÚSTRIA", platform:"BBR BUSINESS OS", agentTarget:200,
   departments:["Direção","Tecnologia","IA","Redes Sociais","Web Factory","RH","Financeiro","CRM","Projetos","Automação"]
