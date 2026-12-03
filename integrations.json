@@ -1,0 +1,169 @@
+{
+  "integrations": [
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "category": "AI agents",
+      "mode": "service",
+      "env": [
+        "CREWAI_BASE_URL"
+      ],
+      "urlEnv": "CREWAI_BASE_URL",
+      "note": "External CrewAI service; configure endpoint and authentication before use."
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "category": "Agent memory and workflows",
+      "mode": "service",
+      "env": [
+        "LANGGRAPH_BASE_URL"
+      ],
+      "urlEnv": "LANGGRAPH_BASE_URL",
+      "note": "Separate LangGraph runtime; persistence and checkpoints must be configured."
+    },
+    {
+      "id": "microsoft-agent-framework",
+      "name": "Microsoft Agent Framework",
+      "category": "Agent orchestration",
+      "mode": "service",
+      "env": [
+        "MS_AGENT_BASE_URL"
+      ],
+      "urlEnv": "MS_AGENT_BASE_URL",
+      "note": "Adapter endpoint required; check runtime and licensing."
+    },
+    {
+      "id": "smolagents",
+      "name": "smolagents",
+      "category": "Lightweight agents",
+      "mode": "service",
+      "env": [
+        "SMOLAGENTS_BASE_URL"
+      ],
+      "urlEnv": "SMOLAGENTS_BASE_URL",
+      "note": "Separate Python runtime required."
+    },
+    {
+      "id": "postiz",
+      "name": "Postiz",
+      "category": "Social media",
+      "mode": "service",
+      "env": [
+        "POSTIZ_BASE_URL"
+      ],
+      "urlEnv": "POSTIZ_BASE_URL",
+      "note": "Self-hosted deployment and official platform authorizations required."
+    },
+    {
+      "id": "openpost",
+      "name": "OpenPost",
+      "category": "Social media",
+      "mode": "service",
+      "env": [
+        "OPENPOST_BASE_URL"
+      ],
+      "urlEnv": "OPENPOST_BASE_URL",
+      "note": "Verify exact upstream repository, license and supported networks before deployment."
+    },
+    {
+      "id": "queuezen",
+      "name": "Queuezen",
+      "category": "Social publishing",
+      "mode": "service",
+      "env": [
+        "QUEUEZEN_BASE_URL"
+      ],
+      "urlEnv": "QUEUEZEN_BASE_URL",
+      "note": "Verify upstream project, API and license before deployment."
+    },
+    {
+      "id": "calcom",
+      "name": "Cal.com",
+      "category": "Scheduling",
+      "mode": "service",
+      "env": [
+        "CALCOM_BASE_URL"
+      ],
+      "urlEnv": "CALCOM_BASE_URL",
+      "note": "Separate deployment and API credentials required."
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "category": "Website management",
+      "mode": "service",
+      "env": [
+        "WORDPRESS_BASE_URL"
+      ],
+      "urlEnv": "WORDPRESS_BASE_URL",
+      "note": "Separate WordPress installation; REST API credentials required."
+    },
+    {
+      "id": "webstudio",
+      "name": "Webstudio",
+      "category": "Visual website builder",
+      "mode": "service",
+      "env": [
+        "WEBSTUDIO_BASE_URL"
+      ],
+      "urlEnv": "WEBSTUDIO_BASE_URL",
+      "note": "Separate deployment; verify embedding and API capabilities."
+    },
+    {
+      "id": "nocobase",
+      "name": "NocoBase",
+      "category": "No-code business systems",
+      "mode": "service",
+      "env": [
+        "NOCOBASE_BASE_URL"
+      ],
+      "urlEnv": "NOCOBASE_BASE_URL",
+      "note": "Separate deployment, database and license review required."
+    },
+    {
+      "id": "plane",
+      "name": "Plane",
+      "category": "Project management",
+      "mode": "service",
+      "env": [
+        "PLANE_BASE_URL"
+      ],
+      "urlEnv": "PLANE_BASE_URL",
+      "note": "Separate deployment and API token required."
+    },
+    {
+      "id": "twenty",
+      "name": "Twenty CRM",
+      "category": "CRM",
+      "mode": "service",
+      "env": [
+        "TWENTY_BASE_URL"
+      ],
+      "urlEnv": "TWENTY_BASE_URL",
+      "note": "Separate deployment and API token required."
+    },
+    {
+      "id": "frappe-crm",
+      "name": "Frappe CRM",
+      "category": "Sales CRM",
+      "mode": "service",
+      "env": [
+        "FRAPPE_CRM_BASE_URL"
+      ],
+      "urlEnv": "FRAPPE_CRM_BASE_URL",
+      "note": "Frappe backend and site configuration required."
+    },
+    {
+      "id": "n8n",
+      "name": "n8n",
+      "category": "Automation",
+      "mode": "service",
+      "env": [
+        "N8N_BASE_URL"
+      ],
+      "urlEnv": "N8N_BASE_URL",
+      "note": "Separate deployment; protect webhook URLs and credentials."
+    }
+  ]
+}
