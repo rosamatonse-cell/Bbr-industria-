@@ -27,6 +27,7 @@ footer{margin-top:32px;color:#7b8798;font-size:12px;text-align:center}
 <div class="stats"><div class="stat"><strong id="repoCount">15</strong><small>Projetos de código mapeados</small></div><div class="stat"><strong id="connectorCount">17</strong><small>Conectores preparados</small></div><div class="stat"><strong id="readyCount">0</strong><small>Conectores autorizados no BBR</small></div></div>
 <div class="section-head"><h2>Conectores da empresa</h2><span class="muted">Autorização e chaves ficam no servidor</span></div>
 <div class="grid" id="connectors"><div class="panel">A carregar conectores…</div></div>
+<div class="section-head"><h2>Repositórios originais</h2><span class="muted">15 projetos catalogados; instalação completa ainda pendente</span></div><div class="grid" id="repositories"></div>
 <div class="section-head"><h2>Equipas de trabalho conjunto</h2><span class="muted">Encaminhamento por especialidade</span></div>
 <div class="grid" id="teams"></div>
 <div class="section-head"><h2>Centro de tarefas</h2><span class="muted">Plano de colaboração</span></div>
@@ -37,10 +38,11 @@ footer{margin-top:32px;color:#7b8798;font-size:12px;text-align:center}
 const $=id=>document.getElementById(id);
 async function load(){
  try{
-  const [h,c,t]=await Promise.all([fetch('/api/health').then(r=>r.json()),fetch('/api/connectors').then(r=>r.json()),fetch('/api/teams').then(r=>r.json())]);
+  const [h,c,t,rp]=await Promise.all([fetch('/api/health').then(r=>r.json()),fetch('/api/connectors').then(r=>r.json()),fetch('/api/teams').then(r=>r.json()),fetch('/api/repositories').then(r=>r.json())]);
   $('health').textContent=h.ok?'Core online':'Core indisponível';
   $('connectorCount').textContent=c.total;$('readyCount').textContent=c.ready;
   $('connectors').innerHTML=c.connectors.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.area+'</span><span class="tag '+(x.status==='configured'?'ready':'pending')+'">'+(x.status==='configured'?'Autorizado':'A configurar')+'</span></div><h3>'+x.name+'</h3><p>'+x.role+'</p><small>Ligação: '+x.auth+'</small></article>').join('');
+  $('repositories').innerHTML=rp.repositories.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.category+'</span><span class="tag pending">Fonte mapeada</span></div><h3>'+x.name+'</h3><p>'+x.note+'</p><small>Estado: não instalado como aplicação executável</small></article>').join('');
   $('teams').innerHTML=t.teams.map(x=>'<article class="connector"><h3>'+x.name+'</h3><p>'+x.mission+'</p><small>Módulos: '+x.connectors.join(', ')+'</small></article>').join('');
  }catch(e){$('health').textContent='Não foi possível carregar';}
 }
