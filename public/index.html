@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>BBR INDÚSTRIA — Business OS</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f6f8fb}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #e7ebf2;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px}.mark{width:38px;height:38px;border-radius:12px;background:#142a4a;color:#fff;display:grid;place-items:center;font-weight:900}
+small,.muted{color:#738096}.status{font-size:12px;padding:6px 10px;border-radius:99px;background:#eef6f1;color:#18794e}
+main{max-width:1200px;margin:auto;padding:28px 20px 60px}.hero{background:linear-gradient(120deg,#fff,#f0f5ff);border:1px solid #e3eaf5;border-radius:22px;padding:26px;margin-bottom:22px}
+h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.hero p{margin:0;color:#617089;max-width:720px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 28px}.stat,.panel,.connector{background:#fff;border:1px solid #e6eaf1;border-radius:16px;padding:16px}.stat strong{display:block;font-size:25px;margin-bottom:4px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}.section-head h2{margin:0;font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.connector{display:flex;flex-direction:column;gap:8px;min-height:150px}.connector h3{margin:0;font-size:16px}.connector p{margin:0;color:#6d788b;font-size:13px;line-height:1.45}.tag{font-size:11px;color:#45536b;background:#f1f4f8;padding:5px 8px;border-radius:8px;width:max-content}
+.pending{color:#8a5a11;background:#fff5df}.ready{color:#18794e;background:#eaf7ef}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.btn{border:0;border-radius:10px;background:#18365d;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}
+textarea,input,select{width:100%;border:1px solid #dce3ed;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#172033}textarea{min-height:90px;resize:vertical}.form{display:grid;gap:10px}
+.result{white-space:pre-wrap;background:#f6f8fb;border-radius:12px;padding:14px;color:#46546a;font-size:13px;line-height:1.55;min-height:60px}
+footer{margin-top:32px;color:#7b8798;font-size:12px;text-align:center}
+@media(max-width:600px){header{padding:12px 14px}.stats{grid-template-columns:1fr}.hero{padding:20px}.section-head{align-items:start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">BBR</div><div>BBR INDÚSTRIA<br><small>Business Operating System</small></div></div><span class="status" id="health">A verificar sistema…</span></header>
+<main>
+<section class="hero"><h1>Um sistema. Toda a empresa.</h1><p>Centro de operações da BBR INDÚSTRIA: agentes, departamentos, conectores e repositórios reunidos num único ambiente. As integrações externas só ficam operacionais depois de autorizadas e configuradas.</p></section>
+<div class="stats"><div class="stat"><strong id="repoCount">15</strong><small>Projetos de código mapeados</small></div><div class="stat"><strong id="connectorCount">17</strong><small>Conectores preparados</small></div><div class="stat"><strong id="readyCount">0</strong><small>Conectores autorizados no BBR</small></div></div>
+<div class="section-head"><h2>Conectores da empresa</h2><span class="muted">Autorização e chaves ficam no servidor</span></div>
+<div class="grid" id="connectors"><div class="panel">A carregar conectores…</div></div>
+<div class="section-head"><h2>Equipas de trabalho conjunto</h2><span class="muted">Encaminhamento por especialidade</span></div>
+<div class="grid" id="teams"></div>
+<div class="section-head"><h2>Centro de tarefas</h2><span class="muted">Plano de colaboração</span></div>
+<section class="panel form"><input id="taskTitle" placeholder="Nome da tarefa"><textarea id="taskDescription" placeholder="Descreve o resultado que a equipa deve produzir"></textarea><select id="taskArea"><option value="general">Coordenação geral</option><option value="sales">Vendas e CRM</option><option value="design">Design e conteúdo</option><option value="web">Websites e aplicações</option><option value="engineering">Engenharia e código</option><option value="automation">Automação</option><option value="finance">Dados financeiros</option></select><button class="btn" id="planBtn">Preparar plano de equipa</button><div class="result" id="planResult">O plano indica os módulos responsáveis. A execução real de APIs externas exige credenciais e autorização próprias.</div></section>
+<footer>BBR INDÚSTRIA • BBR Core • Nunca coloque chaves secretas no navegador.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function load(){
+ try{
+  const [h,c,t]=await Promise.all([fetch('/api/health').then(r=>r.json()),fetch('/api/connectors').then(r=>r.json()),fetch('/api/teams').then(r=>r.json())]);
+  $('health').textContent=h.ok?'Core online':'Core indisponível';
+  $('connectorCount').textContent=c.total;$('readyCount').textContent=c.ready;
+  $('connectors').innerHTML=c.connectors.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.area+'</span><span class="tag '+(x.status==='configured'?'ready':'pending')+'">'+(x.status==='configured'?'Autorizado':'A configurar')+'</span></div><h3>'+x.name+'</h3><p>'+x.role+'</p><small>Ligação: '+x.auth+'</small></article>').join('');
+  $('teams').innerHTML=t.teams.map(x=>'<article class="connector"><h3>'+x.name+'</h3><p>'+x.mission+'</p><small>Módulos: '+x.connectors.join(', ')+'</small></article>').join('');
+ }catch(e){$('health').textContent='Não foi possível carregar';}
+}
+$('planBtn').onclick=async()=>{const title=$('taskTitle').value.trim(),description=$('taskDescription').value.trim();if(!title||!description){$('planResult').textContent='Preenche o nome e a descrição da tarefa.';return;}const r=await fetch('/api/collaboration/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description,area:$('taskArea').value})});$('planResult').textContent=JSON.stringify(await r.json(),null,2)};
+load();
+</script></body></html>
