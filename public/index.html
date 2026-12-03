@@ -41,7 +41,7 @@ async function load(){
   const [h,c,t,rp]=await Promise.all([fetch('/api/health').then(r=>r.json()),fetch('/api/connectors').then(r=>r.json()),fetch('/api/teams').then(r=>r.json()),fetch('/api/repositories').then(r=>r.json())]);
   $('health').textContent=h.ok?'Core online':'Core indisponível';
   $('connectorCount').textContent=c.total;$('readyCount').textContent=c.ready;
-  $('connectors').innerHTML=c.connectors.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.area+'</span><span class="tag '+(x.status==='configured'?'ready':'pending')+'">'+(x.status==='configured'?'Autorizado':'A configurar')+'</span></div><h3>'+x.name+'</h3><p>'+x.role+'</p><small>Ligação: '+x.auth+'</small></article>').join('');
+  $('connectors').innerHTML=c.connectors.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.area+'</span><span class="tag '+(x.status==='configured'?'ready':'pending')+'">'+(x.status==='configured'?'Autorizado':(x.status==='workflow_only'?'Fluxo de trabalho':'A configurar'))+'</span></div><h3>'+x.name+'</h3><p>'+x.role+'</p><small>Ligação: '+x.auth+'</small></article>').join('');
   $('repositories').innerHTML=rp.repositories.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.category+'</span><span class="tag pending">Fonte mapeada</span></div><h3>'+x.name+'</h3><p>'+x.note+'</p><small>Estado: não instalado como aplicação executável</small></article>').join('');
   $('teams').innerHTML=t.teams.map(x=>'<article class="connector"><h3>'+x.name+'</h3><p>'+x.mission+'</p><small>Módulos: '+x.connectors.join(', ')+'</small></article>').join('');
  }catch(e){$('health').textContent='Não foi possível carregar';}
