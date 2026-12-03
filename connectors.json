@@ -167,6 +167,18 @@
       "auth": "API pública de leitura",
       "env": [],
       "role": "Consultar preços e dados públicos de mercado; sem negociação, depósitos ou levantamentos."
+    },
+    {
+      "id": "bbr-ai",
+      "name": "Assistente IA BBR",
+      "area": "Inteligência artificial",
+      "auth": "API compatível com OpenAI Chat Completions",
+      "env": [
+        "AI_BASE_URL",
+        "AI_API_KEY",
+        "AI_MODEL"
+      ],
+      "role": "Assistente interno para perguntas e planeamento; sem executar ações externas por conta própria"
     }
   ]
 }
