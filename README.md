@@ -26,8 +26,8 @@ O catálogo inclui 15 projetos: CrewAI, LangGraph, Microsoft Agent Framework, sm
 
 **O catálogo não significa que os repositórios completos já estejam instalados.** Cada projeto completo precisa do seu runtime, dependências, base de dados/armazenamento, configuração, revisão de licença e testes. O serviço atual é um núcleo Node.js gratuito no Render; não deve ser apresentado como se executasse todos os 15 sistemas.
 
-## IA
-O gateway genérico `POST /api/ai/chat` aceita provedores compatíveis com OpenAI Chat Completions através de `AI_BASE_URL`, `AI_API_KEY` e `AI_MODEL`. Outros formatos precisam de adaptadores dedicados.
+## Assistente IA
+O endpoint `POST /api/ai/chat` recebe até 12 mensagens e usa um fornecedor compatível com OpenAI Chat Completions. Configura no ambiente privado do servidor: `AI_BASE_URL` (URL HTTPS base ou URL completa de `/chat/completions`), `AI_API_KEY` e `AI_MODEL`. O painel apresenta o estado da configuração. Existe limite básico de pedidos por IP e as chaves nunca são enviadas ao navegador. O assistente responde e ajuda a planear; não executa ações externas sem adaptadores e autorização.
 
 ## Deploy
 Node.js 20+, `npm install`, `npm start`. Health check: `/api/health`.
