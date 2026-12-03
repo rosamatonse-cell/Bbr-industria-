@@ -16,7 +16,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.hero p{margin:0;color:#617089;
 .pending{color:#8a5a11;background:#fff5df}.ready{color:#18794e;background:#eaf7ef}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}.btn{border:0;border-radius:10px;background:#18365d;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}
 textarea,input,select{width:100%;border:1px solid #dce3ed;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#172033}textarea{min-height:90px;resize:vertical}.form{display:grid;gap:10px}
-.result{white-space:pre-wrap;background:#f6f8fb;border-radius:12px;padding:14px;color:#46546a;font-size:13px;line-height:1.55;min-height:60px}
+.result{white-space:pre-wrap;background:#f6f8fb;border-radius:12px;padding:14px;color:#46546a;font-size:13px;line-height:1.55;min-height:60px}.chat-log{display:grid;gap:8px;max-height:340px;overflow:auto}.chat-message{padding:11px 13px;border-radius:12px;white-space:pre-wrap;line-height:1.5;font-size:14px}.chat-user{background:#eaf1fb;margin-left:8%}.chat-assistant{background:#f3f5f8;margin-right:8%}.chat-meta{font-size:11px;color:#778399}
 footer{margin-top:32px;color:#7b8798;font-size:12px;text-align:center}
 @media(max-width:600px){header{padding:12px 14px}.stats{grid-template-columns:1fr}.hero{padding:20px}.section-head{align-items:start;flex-direction:column}}
 </style></head>
@@ -32,6 +32,12 @@ footer{margin-top:32px;color:#7b8798;font-size:12px;text-align:center}
 <div class="grid" id="teams"></div>
 <div class="section-head"><h2>Centro de tarefas</h2><span class="muted">Plano de colaboração</span></div>
 <section class="panel form"><input id="taskTitle" placeholder="Nome da tarefa"><textarea id="taskDescription" placeholder="Descreve o resultado que a equipa deve produzir"></textarea><select id="taskArea"><option value="general">Coordenação geral</option><option value="sales">Vendas e CRM</option><option value="design">Design e conteúdo</option><option value="web">Websites e aplicações</option><option value="engineering">Engenharia e código</option><option value="automation">Automação</option><option value="finance">Dados financeiros</option></select><button class="btn" id="planBtn">Preparar plano de equipa</button><div class="result" id="planResult">O plano indica os módulos responsáveis. A execução real de APIs externas exige credenciais e autorização próprias.</div></section>
+<div class="section-head"><h2>Assistente IA da BBR</h2><span class="muted" id="aiStatus">A verificar configuração</span></div>
+<section class="panel form">
+  <div class="chat-log" id="aiChat" aria-live="polite"><div class="chat-message chat-assistant">Olá! Sou o assistente da BBR INDÚSTRIA. Posso ajudar a planear tarefas e esclarecer dúvidas.</div></div>
+  <textarea id="aiInput" maxlength="6000" placeholder="Escreve uma pergunta para o assistente…"></textarea>
+  <div class="row"><small class="muted">A chave da IA permanece no servidor.</small><button class="btn" id="aiSend">Enviar mensagem</button></div>
+</section>
 <footer>BBR INDÚSTRIA • BBR Core • Nunca coloque chaves secretas no navegador.</footer>
 </main>
 <script>
@@ -47,5 +53,35 @@ async function load(){
  }catch(e){$('health').textContent='Não foi possível carregar';}
 }
 $('planBtn').onclick=async()=>{const title=$('taskTitle').value.trim(),description=$('taskDescription').value.trim();if(!title||!description){$('planResult').textContent='Preenche o nome e a descrição da tarefa.';return;}const r=await fetch('/api/collaboration/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description,area:$('taskArea').value})});$('planResult').textContent=JSON.stringify(await r.json(),null,2)};
+
+const aiHistory=[];
+function addChat(role, content) {
+  const node=document.createElement("div");
+  node.className="chat-message "+(role==="user"?"chat-user":"chat-assistant");
+  node.textContent=content;
+  $("aiChat").appendChild(node);
+  $("aiChat").scrollTop=$("aiChat").scrollHeight;
+}
+async function sendAi() {
+  const input=$("aiInput"), button=$("aiSend"), content=input.value.trim();
+  if(!content || button.disabled) return;
+  aiHistory.push({role:"user",content});
+  addChat("user",content); input.value=""; button.disabled=true; button.textContent="A responder…";
+  try {
+    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiHistory})});
+    const data=await response.json();
+    if(!response.ok || !data.ok) throw new Error(data.error||"Não foi possível obter resposta.");
+    aiHistory.push({role:"assistant",content:data.answer});
+    addChat("assistant",data.answer);
+    $("aiStatus").textContent="Assistente ligado";
+  } catch(error) {
+    addChat("assistant","Não consegui responder: "+error.message);
+    aiHistory.pop();
+  } finally { button.disabled=false; button.textContent="Enviar mensagem"; }
+}
+$("aiSend").addEventListener("click",sendAi);
+$("aiInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAi();}});
+fetch("/api/health").then(r=>r.json()).then(data=>{$("aiStatus").textContent=data.aiConfigured?"Assistente configurado":"A aguardar configuração no servidor";}).catch(()=>$("aiStatus").textContent="Estado indisponível");
+
 load();
 </script></body></html>
