@@ -159,6 +159,14 @@
         "GITHUB_TOKEN"
       ],
       "role": "Repositórios, commits e automação de código"
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "area": "Dados de mercado",
+      "auth": "API pública de leitura",
+      "env": [],
+      "role": "Consultar preços e dados públicos de mercado; sem negociação, depósitos ou levantamentos."
     }
   ]
 }
