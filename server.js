@@ -43,7 +43,76 @@ function connectorView(c) {
 
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-app.get("/api/health", (_req, res) => res.json({ ok:true, service:"bbr-industria-core", timestamp:new Date().toISOString() }));
+app.get("/api/health", (_req, res) => res.json({ ok:true, service:"bbr-industria-core", timestamp:new Date().toISOString(), aiConfigured:Boolean(process.env.AI_BASE_URL && process.env.AI_API_KEY && process.env.AI_MODEL) }));
+
+const aiRate = new Map();
+function allowAiRequest(ip) {
+  const now = Date.now();
+  const entry = aiRate.get(ip) || { start:now, count:0 };
+  if (now - entry.start > 60000) { entry.start = now; entry.count = 0; }
+  entry.count += 1;
+  aiRate.set(ip, entry);
+  if (aiRate.size > 2000) {
+    for (const [key, value] of aiRate) if (now - value.start > 60000) aiRate.delete(key);
+  }
+  return entry.count <= 12;
+}
+app.post("/api/ai/chat", async (req, res) => {
+  const apiKey = process.env.AI_API_KEY;
+  const model = process.env.AI_MODEL;
+  const base = process.env.AI_BASE_URL;
+  if (!apiKey || !model || !base) {
+    return res.status(503).json({ ok:false, error:"Assistente IA ainda não configurado no servidor.", required:["AI_BASE_URL","AI_API_KEY","AI_MODEL"] });
+  }
+  if (!allowAiRequest(req.ip)) return res.status(429).json({ ok:false, error:"Limite temporário atingido. Tenta novamente dentro de um minuto." });
+  const input = req.body && req.body.messages;
+  if (!Array.isArray(input) || input.length < 1 || input.length > 12) {
+    return res.status(400).json({ ok:false, error:"Envia entre 1 e 12 mensagens." });
+  }
+  const messages = [];
+  for (const item of input) {
+    if (!item || !["user","assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 6000) {
+      return res.status(400).json({ ok:false, error:"Formato de mensagem inválido ou demasiado longo." });
+    }
+    messages.push({ role:item.role, content:item.content.trim() });
+  }
+  let endpoint;
+  try {
+    const parsed = new URL(base);
+    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
+      return res.status(500).json({ ok:false, error:"AI_BASE_URL deve usar HTTPS." });
+    }
+    endpoint = base.replace(/\/+$/, "");
+    if (!endpoint.endsWith("/chat/completions")) endpoint += "/chat/completions";
+  } catch {
+    return res.status(500).json({ ok:false, error:"AI_BASE_URL inválido." });
+  }
+  try {
+    const upstream = await fetch(endpoint, {
+      method:"POST",
+      headers:{ "Authorization":"Bearer " + apiKey, "Content-Type":"application/json" },
+      body:JSON.stringify({
+        model,
+        messages:[{ role:"system", content:"És o assistente oficial da BBR INDÚSTRIA. Responde em português claro, com precisão. Não afirmes que executaste ações externas sem confirmação técnica." }, ...messages],
+        temperature:0.4,
+        max_tokens:900
+      }),
+      signal:AbortSignal.timeout(25000)
+    });
+    const data = await upstream.json().catch(()=>({}));
+    if (!upstream.ok) {
+      console.error("AI provider error:", upstream.status);
+      return res.status(502).json({ ok:false, error:"O fornecedor de IA recusou o pedido. Verifica modelo e credenciais no servidor." });
+    }
+    const answer = data?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) return res.status(502).json({ ok:false, error:"O fornecedor não devolveu uma resposta válida." });
+    return res.json({ ok:true, model, answer:answer.trim() });
+  } catch (error) {
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    return res.status(timedOut ? 504 : 502).json({ ok:false, error:timedOut ? "O assistente demorou demasiado a responder." : "Não foi possível contactar o fornecedor de IA." });
+  }
+});
+
 app.get("/api/integrations", (_req, res) => res.json({ total:integrations.length, integrations }));
 app.get("/api/connectors", (_req, res) => {
   const connectors = connectorRegistry.map(connectorView);
