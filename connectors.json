@@ -167,6 +167,32 @@
       "auth": "API pública de leitura",
       "env": [],
       "role": "Consultar preços e dados públicos de mercado; sem negociação, depósitos ou levantamentos."
+    },
+    {
+      "id": "tiktok-ads-mcp",
+      "name": "TikTok Ads MCP",
+      "area": "Publicidade e marketing",
+      "auth": "MCP remoto; autorização oficial TikTok Ads por confirmar",
+      "env": [
+        "TIKTOK_ADS_MCP_AUTH"
+      ],
+      "role": "Servidor MCP fornecido pelo utilizador para operações de anúncios; ainda sem sessão autorizada nem chamadas testadas.",
+      "protocol": "MCP remoto",
+      "endpoint": "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer-anthropic",
+      "note": "Endpoint registado. Confirmar o método de transporte e o fluxo OAuth/token exigido pelo servidor antes de ativar."
+    },
+    {
+      "id": "base44-mcp",
+      "name": "Base44 MCP",
+      "area": "Criação de aplicações",
+      "auth": "MCP remoto; fluxo de autorização Base44 por confirmar",
+      "env": [
+        "BASE44_MCP_AUTH"
+      ],
+      "role": "Servidor MCP Base44 fornecido pelo utilizador; ainda sem sessão autorizada nem chamadas testadas.",
+      "protocol": "MCP remoto",
+      "endpoint": "https://app.base44.com/mcp",
+      "note": "Endpoint registado. Confirmar o transporte MCP e o fluxo de autenticação exigido pelo Base44 antes de ativar."
     }
   ]
 }
