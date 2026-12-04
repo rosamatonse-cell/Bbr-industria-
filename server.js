@@ -36,6 +36,7 @@ const areas = {
 function connectorView(c) {
   const configured = (c.env || []).length > 0 && c.env.every((key) => Boolean(process.env[key]));
   return { id:c.id, name:c.name, area:c.area, auth:c.auth, role:c.role,
+    protocol:c.protocol || null, endpoint:c.endpoint || null, note:c.note || null,
     status: configured ? "configured" : ((c.env || []).length === 0 ? "workflow_only" : "awaiting_authorization"),
     requiredEnv:c.env || [], configuredCount:(c.env || []).filter((key)=>Boolean(process.env[key])).length,
     requiredCount:(c.env || []).length };
