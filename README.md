@@ -34,3 +34,10 @@ Node.js 20+, `npm install`, `npm start`. Health check: `/api/health`.
 
 ## Segurança e licenças
 Mantém chaves, tokens, passwords e segredos de webhook apenas nas variáveis privadas do Render. Confirma as licenças e os termos comerciais dos projetos upstream antes de os alojar ou redistribuir.
+
+
+## Novos servidores MCP registados
+- **TikTok Ads MCP** — `https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer-anthropic`
+- **Base44 MCP** — `https://app.base44.com/mcp`
+
+Os dois endpoints foram adicionados ao catálogo como servidores MCP remotos. **Ainda não estão autenticados nem funcionais no BBR**: é necessário confirmar o transporte MCP e o método de autorização de cada fornecedor, guardar as credenciais apenas no ambiente privado do Render e implementar/testar o cliente MCP. Não inserir tokens no GitHub, no frontend ou em mensagens.
