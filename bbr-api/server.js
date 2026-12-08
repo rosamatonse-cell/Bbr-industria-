@@ -121,8 +121,8 @@ app.get('/v1/identity', (_q, s) => s.json({
 }));
 app.get('/v1/capabilities', (_q, s) => s.json({
   company: COMPANY, creator: CREATOR, targetCatalogSize: 200,
-  implemented: ['health.check','models.list','identity.company','capabilities.list','chat.completions','developer.auth','developer.keys.create','developer.keys.revoke','developer.usage.read','admin.overview'],
-  planned: ['voice.transcription','voice.synthesis','vision.image_analysis','images.generate','agents.run','memory.store','memory.search','documents.extract','research.web','android.device_actions'],
+  implemented: ['health.check','models.list','identity.company','capabilities.list','chat.completions'],
+  planned: ['developer.auth','developer.keys.create','developer.keys.revoke','developer.usage.read','admin.overview','voice.transcription','voice.synthesis','vision.image_analysis','images.generate','agents.run','memory.store','memory.search','documents.extract','research.web','android.device_actions'],
   note: 'Só funções implementadas e verificadas são apresentadas como ativas.'
 }));
 app.get('/v1/functions', async (_q, s) => {
