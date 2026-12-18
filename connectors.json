@@ -193,6 +193,27 @@
       "protocol": "MCP remoto",
       "endpoint": "https://app.base44.com/mcp",
       "note": "Endpoint registado. Confirmar o transporte MCP e o fluxo de autenticação exigido pelo Base44 antes de ativar."
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "area": "Inteligência artificial",
+      "auth": "API key única",
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "role": "Motor central de IA para os agentes BBR; vários modelos através de uma única API."
+    },
+    {
+      "id": "n8n",
+      "name": "n8n",
+      "area": "Automação",
+      "auth": "URL + API key",
+      "env": [
+        "N8N_BASE_URL",
+        "N8N_API_KEY"
+      ],
+      "role": "Executar e monitorizar workflows de automação da empresa."
     }
   ]
 }
