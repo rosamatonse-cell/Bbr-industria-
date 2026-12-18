@@ -12,6 +12,11 @@ app.use(express.json({ limit: "1mb" }));
 
 const integrations = JSON.parse(fs.readFileSync(path.join(__dirname, "integrations.json"), "utf8")).integrations;
 const connectorRegistry = JSON.parse(fs.readFileSync(path.join(__dirname, "connectors.json"), "utf8")).connectors;
+const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "");
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+const openRouterReady = Boolean(process.env.OPENROUTER_API_KEY);
+const n8nBaseUrl = (process.env.N8N_BASE_URL || "").replace(/\/$/, "");
+const n8nReady = Boolean(n8nBaseUrl && process.env.N8N_API_KEY);
 
 const teams = [
   { id:"leadership", name:"Direção e coordenação", mission:"Priorizar objetivos, aprovar entregas e coordenar departamentos.", connectors:["HubSpot","Sales","Render","GitHub"] },
@@ -37,14 +42,58 @@ function connectorView(c) {
   const configured = (c.env || []).length > 0 && c.env.every((key) => Boolean(process.env[key]));
   return { id:c.id, name:c.name, area:c.area, auth:c.auth, role:c.role,
     protocol:c.protocol || null, endpoint:c.endpoint || null, note:c.note || null,
-    status: configured ? "configured" : ((c.env || []).length === 0 ? "workflow_only" : "awaiting_authorization"),
+    status: c.id === "openrouter" ? (openRouterReady ? "configured" : "awaiting_authorization") : (c.id === "n8n" ? (n8nReady ? "configured" : "awaiting_authorization") : (configured ? "configured" : ((c.env || []).length === 0 ? "workflow_only" : "awaiting_authorization"))),
     requiredEnv:c.env || [], configuredCount:(c.env || []).filter((key)=>Boolean(process.env[key])).length,
     requiredCount:(c.env || []).length };
 }
 
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-app.get("/api/health", (_req, res) => res.json({ ok:true, service:"bbr-industria-core", timestamp:new Date().toISOString() }));
+app.get("/api/health", (_req, res) => res.json({ ok:true, service:"bbr-industria-core", aiProvider:openRouterReady ? "openrouter" : "not_configured", n8nConfigured:n8nReady, timestamp:new Date().toISOString() }));
+app.get("/api/ai/status", (_req, res) => res.json({ provider:"OpenRouter", configured:openRouterReady, model:OPENROUTER_MODEL, baseUrl:OPENROUTER_BASE_URL }));
+app.post("/api/ai/chat", async (req, res) => {
+  const supplied = req.get("x-api-key") || "";
+  if (!supplied || !staticKeys.has(supplied)) return res.status(401).json({ ok:false, error:"Chave BBR API inválida ou ausente." });
+  if (!openRouterReady) return res.status(503).json({ ok:false, error:"Configura OPENROUTER_API_KEY nas variáveis privadas do servidor." });
+  const messages = req.body && req.body.messages;
+  if (!Array.isArray(messages) || !messages.length || messages.length > 40) return res.status(400).json({ ok:false, error:"Envia entre 1 e 40 mensagens." });
+  const safeMessages = messages.filter(m => m && ["system","user","assistant"].includes(m.role) && typeof m.content === "string").map(m => ({ role:m.role, content:m.content.slice(0,12000) }));
+  if (!safeMessages.length) return res.status(400).json({ ok:false, error:"Mensagens inválidas." });
+  try {
+    const upstream = await fetch(OPENROUTER_BASE_URL + "/chat/completions", {
+      method:"POST",
+      headers:{
+        "Authorization":"Bearer " + process.env.OPENROUTER_API_KEY,
+        "Content-Type":"application/json",
+        "HTTP-Referer":process.env.OPENROUTER_SITE_URL || "https://bbr-industria.local",
+        "X-Title":"BBR Industria"
+      },
+      body:JSON.stringify({
+        model:OPENROUTER_MODEL,
+        messages:safeMessages,
+        temperature:typeof req.body.temperature === "number" ? Math.max(0,Math.min(1.5,req.body.temperature)) : 0.4,
+        max_tokens:Math.min(Number(req.body.max_tokens)||1200,3000)
+      }),
+      signal:AbortSignal.timeout(60000)
+    });
+    const raw = await upstream.text();
+    res.status(upstream.status).type("application/json").send(raw);
+  } catch {
+    res.status(502).json({ ok:false, error:"OpenRouter indisponível ou tempo de resposta excedido." });
+  }
+});
+app.get("/api/n8n/status", async (_req, res) => {
+  if (!n8nReady) return res.json({ configured:false, reachable:false, status:"awaiting_authorization" });
+  try {
+    const r = await fetch(n8nBaseUrl + "/api/v1/workflows?limit=1", {
+      headers:{ "X-N8N-API-KEY":process.env.N8N_API_KEY },
+      signal:AbortSignal.timeout(10000)
+    });
+    res.json({ configured:true, reachable:r.ok, status:r.ok ? "connected" : "authentication_or_service_error", httpStatus:r.status });
+  } catch {
+    res.json({ configured:true, reachable:false, status:"unreachable" });
+  }
+});
 app.get("/api/integrations", (_req, res) => res.json({ total:integrations.length, integrations }));
 app.get("/api/connectors", (_req, res) => {
   const connectors = connectorRegistry.map(connectorView);
