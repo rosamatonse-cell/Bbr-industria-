@@ -17,6 +17,7 @@ const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
 const openRouterReady = Boolean(process.env.OPENROUTER_API_KEY);
 const n8nBaseUrl = (process.env.N8N_BASE_URL || "").replace(/\/$/, "");
 const n8nReady = Boolean(n8nBaseUrl && process.env.N8N_API_KEY);
+const staticKeys = new Set((process.env.BBR_API_KEYS || "").split(",").map(x => x.trim()).filter(Boolean));
 
 const teams = [
   { id:"leadership", name:"Direção e coordenação", mission:"Priorizar objetivos, aprovar entregas e coordenar departamentos.", connectors:["HubSpot","Sales","Render","GitHub"] },
