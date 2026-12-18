@@ -41,3 +41,13 @@ Mantém chaves, tokens, passwords e segredos de webhook apenas nas variáveis pr
 - **Base44 MCP** — `https://app.base44.com/mcp`
 
 Os dois endpoints foram adicionados ao catálogo como servidores MCP remotos. **Ainda não estão autenticados nem funcionais no BBR**: é necessário confirmar o transporte MCP e o método de autorização de cada fornecedor, guardar as credenciais apenas no ambiente privado do Render e implementar/testar o cliente MCP. Não inserir tokens no GitHub, no frontend ou em mensagens.
+
+ 
+## Motor único de IA e automação
+- **OpenRouter** é o provedor único de modelos. Configura `OPENROUTER_API_KEY` e `OPENROUTER_MODEL` apenas nas variáveis privadas do servidor.
+- `GET /api/ai/status` mostra o estado público da configuração, sem expor segredos.
+- `POST /api/ai/chat` encaminha mensagens para OpenRouter e exige `x-api-key` com uma chave presente em `BBR_API_KEYS`.
+- **n8n** é monitorizado por `GET /api/n8n/status`; requer `N8N_BASE_URL` e `N8N_API_KEY`. O endpoint verifica a ligação, não cria workflows automaticamente.
+- Os restantes conectores permanecem catalogados e só são considerados ligados quando as credenciais e os adaptadores estiverem configurados e testados.
+
+O catálogo n8n é amplo e extensível; a presença de um serviço no catálogo BBR não significa que o serviço externo esteja instalado. Consulte https://n8n.io/integrations/ e https://docs.n8n.io/integrations/builtin/node-types/.
