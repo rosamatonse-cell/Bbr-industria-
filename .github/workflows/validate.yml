@@ -1,0 +1,31 @@
+name: Validate BBR Industria
+
+on:
+  push:
+    branches: [main, feature/openrouter-unified-integrations]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JSON catalogs
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('connectors.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('integrations.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('bbr-api/package.json','utf8'))"
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check bbr-api/server.js
+      - name: Install root dependencies
+        run: npm install --ignore-scripts
+      - name: Install BBR API dependencies
+        working-directory: bbr-api
+        run: npm install --ignore-scripts

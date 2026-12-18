@@ -1,6 +1,17 @@
 {
   "integrations": [
     {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "category": "AI model gateway",
+      "mode": "api",
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "urlEnv": "OPENROUTER_BASE_URL",
+      "note": "Provider único para os modelos de IA BBR; configurar OPENROUTER_API_KEY e OPENROUTER_MODEL no servidor."
+    },
+    {
       "id": "crewai",
       "name": "CrewAI",
       "category": "AI agents",

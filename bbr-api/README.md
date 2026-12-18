@@ -23,9 +23,10 @@ A meta de 200 funções é um objetivo de catálogo. A API não apresenta funç�
 ## Variáveis privadas do Render
 
 - `BBR_API_KEYS`: lista de chaves separadas por vírgula.
-- `BBR_AI_BASE_URL`: URL base do provedor compatível.
-- `BBR_AI_API_KEY`: segredo do provedor.
-- `BBR_AI_MODEL`: identificador do modelo no provedor.
+- `OPENROUTER_API_KEY`: chave privada única do OpenRouter (preferida).
+- `OPENROUTER_BASE_URL`: opcional; por padrão `https://openrouter.ai/api/v1`.
+- `OPENROUTER_MODEL`: modelo selecionado no OpenRouter.
+- `BBR_AI_BASE_URL`, `BBR_AI_API_KEY` e `BBR_AI_MODEL`: aliases compatíveis com configurações anteriores.
 - `CORS_ORIGIN`: origens permitidas, separadas por vírgula.
 
 Não coloque segredos no GitHub nem no frontend.
