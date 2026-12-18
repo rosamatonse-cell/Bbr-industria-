@@ -10,12 +10,14 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const COMPANY = 'BBR INDÚSTRIA';
 const CREATOR = 'Liedson Frank Cuna';
-const MODEL = process.env.BBR_AI_MODEL || 'openai/gpt-oss-20b';
+const AI_BASE_URL = (process.env.BBR_AI_BASE_URL || process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\\/$/, '');
+const AI_API_KEY = process.env.BBR_AI_API_KEY || process.env.OPENROUTER_API_KEY || '';
+const MODEL = process.env.BBR_AI_MODEL || process.env.OPENROUTER_MODEL || 'openai/gpt-oss-20b';
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SB_ANON = process.env.SUPABASE_ANON_KEY || '';
 const SB_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const dbReady = Boolean(SB_URL && SB_ANON && SB_SERVICE);
-const aiReady = Boolean(process.env.BBR_AI_BASE_URL && process.env.BBR_AI_API_KEY && MODEL);
+const aiReady = Boolean(AI_API_KEY && MODEL);
 const staticKeys = new Set((process.env.BBR_API_KEYS || '').split(',').map(x => x.trim()).filter(Boolean));
 const hash = x => crypto.createHash('sha256').update(x).digest('hex');
 
@@ -244,10 +246,10 @@ app.post('/v1/chat/completions', needApiKey, async (q, s) => {
   };
   const started = Date.now();
   try {
-    const base = process.env.BBR_AI_BASE_URL.replace(/\/$/, '');
+    const base = AI_BASE_URL;
     const r = await fetch(base + '/chat/completions', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.BBR_AI_API_KEY },
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + AI_API_KEY },
       body: JSON.stringify({
         model: MODEL, messages: [identity].concat(body.messages),
         temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
