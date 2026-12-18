@@ -40,7 +40,10 @@ async function load(){
  try{
   const [h,c,t,rp,ai,n8n]=await Promise.all([fetch('/api/health').then(r=>r.json()),fetch('/api/connectors').then(r=>r.json()),fetch('/api/teams').then(r=>r.json()),fetch('/api/repositories').then(r=>r.json()),fetch('/api/ai/status').then(r=>r.json()),fetch('/api/n8n/status').then(r=>r.json())]);
   $('health').textContent=h.ok?'Core online':'Core indisponível';
-  $('connectorCount').textContent=c.total;$('readyCount').textContent=c.ready;
+  $('repoCount').textContent=rp.total;$('connectorCount').textContent=c.total;$('readyCount').textContent=c.ready;
+   $('aiStatus').textContent=ai.configured?'Configurado':'A aguardar chave';
+   $('n8nStatus').textContent=n8n.reachable?'Ligado':(n8n.configured?'Sem ligação':'A aguardar configuração');
+   $('workflowStatus').textContent=n8n.reachable?'API acessível':'Não verificado';
   $('connectors').innerHTML=c.connectors.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.area+'</span><span class="tag '+(x.status==='configured'?'ready':'pending')+'">'+(x.status==='configured'?'Autorizado':(x.status==='workflow_only'?'Fluxo de trabalho':'A configurar'))+'</span></div><h3>'+x.name+'</h3><p>'+x.role+'</p><small>Ligação: '+x.auth+'</small>'+(x.endpoint?'<small>Endpoint MCP: '+x.endpoint+'</small>':'')+(x.note?'<small>'+x.note+'</small>':'')+'</article>').join('');
   $('repositories').innerHTML=rp.repositories.map(x=>'<article class="connector"><div class="row"><span class="tag">'+x.category+'</span><span class="tag pending">Fonte mapeada</span></div><h3>'+x.name+'</h3><p>'+x.note+'</p><small>Estado: não instalado como aplicação executável</small></article>').join('');
   $('teams').innerHTML=t.teams.map(x=>'<article class="connector"><h3>'+x.name+'</h3><p>'+x.mission+'</p><small>Módulos: '+x.connectors.join(', ')+'</small></article>').join('');
